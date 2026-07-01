@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LLM Chat</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js" defer></script>
+  <style>
+    .logout-form { position: fixed; top: 12px; right: 16px; z-index: 10; margin: 0; }
+  </style>
+</head>
+<body>
+  <form action="/logout" method="post" class="logout-form">
+    <button type="submit">Logout</button>
+  </form>
+  <div class="layout">
+
+    <aside class="sidebar">
+      <div class="sidebar-head">
+        <span class="brand">LLM Chat</span>
+        <button id="new-chat" class="btn-new" type="button">New Chat</button>
+        <button id="refresh" class="btn-refresh" type="button">Refresh</button>
+      </div>
+      <nav class="chat-list" aria-label="Cronologia chat">
+        {% for chat in session.chats|sort(attribute='0', reverse=true) %}
+          <div class="chat-item">
+            <button type="button"
+                    class="chat-row"
+                    data-chat-id="{{ chat[0] }}">
+              {{ chat[1] or "Senza titolo" }}
+            </button>
+            <button type="button"
+                    class="chat-delete"
+                    data-chat-id="{{ chat[0] }}"
+                    title="Elimina chat"
+                    aria-label="Elimina chat">
+              &times;
+            </button>
+          </div>
+        {% else %}
+          <p class="chat-empty">Nessuna chat salvata</p>
+        {% endfor %}
+      </nav>
+    </aside>
+
+    <div class="compare">
+      <section class="chat-panel">
+        <div id="chat-scroll" class="chat-scroll">
+          <div id="chat-messages" class="chat-messages">
+            {% for msg in messages %}
+              {% if msg.type == 'human' %}
+                <div class="msg msg-user"><div class="bubble">{{ msg.content }}</div></div>
+              {% elif msg.type == 'ai' and msg.content is string and msg.content|trim %}
+                <div class="msg msg-assistant"><div class="prose" data-md>{{ msg.content }}</div></div>
+              {% endif %}
+            {% endfor %}
+          </div>
+          {% if not messages %}
+            <div id="empty-state" class="empty-state">Come posso aiutarti?</div>
+          {% endif %}
+        </div>
+      </section>
+
+      <form id="composer" class="composer" autocomplete="off">
+        <textarea id="query" name="query" rows="1" placeholder="Scrivi un messaggio..."></textarea>
+        <button id="send" type="submit" aria-label="Invia">Invia</button>
+      </form>
+      <p id="error" class="error" hidden></p>
+    </div>
+
+    <aside class="params">
+      <h2 class="params-title">Parametri</h2>
+
+      <div class="param">
+        <div class="param-head"><label for="temperature">Temperatura</label><output id="temperature-val">{{ "%.2f"|format(agent_params.temperature) }}</output></div>
+        <input type="range" id="temperature" min="0" max="1" step="0.01" value="{{ agent_params.temperature }}">
+        <div class="param-range"><span>0</span><span>1</span></div>
+      </div>
+
+      <div class="param">
+        <div class="param-head"><label for="top_k">Top K</label><output id="top_k-val">{{ agent_params.top_k }}</output></div>
+        <input type="range" id="top_k" min="0" max="100" step="1" value="{{ agent_params.top_k }}">
+        <div class="param-range"><span>0</span><span>100</span></div>
+      </div>
+
+      <div class="param">
+        <div class="param-head"><label for="max_tokens">Max tokens</label><output id="max_tokens-val">{{ agent_params.max_tokens }}</output></div>
+        <input type="range" id="max_tokens" min="256" max="8000" step="64" value="{{ agent_params.max_tokens }}">
+        <div class="param-range"><span>256</span><span>8000</span></div>
+      </div>
+    </aside>
+
+  </div>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

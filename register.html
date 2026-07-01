@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registrati · LLM Chat</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    .login-wrap { display: grid; place-items: center; min-height: 100dvh; padding: 16px; }
+    .login-card { width: 100%; max-width: 340px; border: 1px solid var(--line); padding: 28px 24px; }
+    .login-card h1 { margin: 0 0 4px; font-size: 18px; }
+    .login-card p.sub { margin: 0 0 20px; color: var(--grey-500); font-size: 13px; }
+    .field { display: grid; gap: 6px; margin-bottom: 14px; }
+    .field label { font-size: 13px; }
+    .field input { font: inherit; padding: 8px 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); }
+    .login-card button { width: 100%; font: inherit; padding: 9px 12px; margin-top: 6px; background: var(--text); color: var(--bg); border: 1px solid var(--line); cursor: pointer; }
+    .login-card button:active { transform: translateY(1px); }
+    .login-error { margin: 14px 0 0; color: #b00020; font-size: 13px; }
+    .login-alt { margin: 16px 0 0; text-align: center; font-size: 13px; color: var(--grey-500); }
+    .login-alt a { color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="login-wrap">
+    <form id="register-form" class="login-card" autocomplete="off">
+      <h1>LLM Chat</h1>
+      <p class="sub">Crea un account per iniziare</p>
+
+      <div class="field">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" required>
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" required>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required>
+      </div>
+      <div class="field">
+        <label for="confirm_password">Conferma password</label>
+        <input type="password" id="confirm_password" name="confirm_password" required>
+      </div>
+
+      <button type="submit">Registrati</button>
+      <p id="register-error" class="login-error" hidden></p>
+      <p class="login-alt">Hai già un account? <a href="/login">Accedi</a></p>
+    </form>
+  </div>
+
+  <script>
+    const form = document.getElementById("register-form");
+    const errorEl = document.getElementById("register-error");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errorEl.hidden = true;
+
+      const res = await fetch("/register", { method: "POST", body: new FormData(form) });
+      if (res.ok) {
+        window.location.href = "/login";
+        return;
+      }
+      const data = await res.json().catch(() => ({}));
+      errorEl.textContent = data.error || "Registrazione fallita";
+      errorEl.hidden = false;
+    });
+  </script>
+</body>
+</html>
